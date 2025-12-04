@@ -1,1 +1,133 @@
-index.html
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dodge The Blocks</title>
+  
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      font-family: Arial;
+      overflow: hidden;
+    }
+    
+    canvas {
+      display: block;
+      margin: auto;
+      margin-top: 20px;
+      background: #222;
+      border: 3px solid white;
+    }
+    
+    #score {
+      color: white;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 22px;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="game" width="400" height="600"></canvas>
+  <div id="score">Score: 0</div>
+  
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    
+    let player = {
+      x: 180,
+      y: 520,
+      width: 40,
+      height: 40,
+      speed: 7
+    };
+    
+    let blocks = [];
+    let score = 0;
+    let speedIncrease = 0.2;
+    
+    // Kontrol kiri-kanan
+    document.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      let pos = e.clientX - rect.left;
+      player.x = pos - player.width / 2;
+    });
+    
+    document.addEventListener("touchmove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      let pos = e.touches[0].clientX - rect.left;
+      player.x = pos - player.width / 2;
+    });
+    
+    // Buat balok baru
+    function spawnBlock() {
+      blocks.push({
+        x: Math.random() * 360,
+        y: -40,
+        width: 40,
+        height: 40,
+        speed: 3 + score * 0.05
+      });
+    }
+    
+    setInterval(spawnBlock, 700);
+    
+    function update() {
+      // Update posisi balok
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        let b = blocks[i];
+        b.y += b.speed;
+        
+        // Cek tabrakan
+        if (
+          b.x < player.x + player.width &&
+          b.x + b.width > player.x &&
+          b.y < player.y + player.height &&
+          b.y + b.height > player.y
+        ) {
+          alert("Game Over!\nScore kamu: " + score);
+          score = 0;
+          blocks = [];
+          document.getElementById("score").innerText = "Score: 0";
+          return;
+        }
+        
+        // Jika balok lewat bawah
+        if (b.y > canvas.height) {
+          blocks.splice(i, 1);
+          score++;
+          document.getElementById("score").innerText = "Score: " + score;
+        }
+      }
+    }
+    
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Player
+      ctx.fillStyle = "cyan";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+      
+      // Balok
+      ctx.fillStyle = "red";
+      for (let b of blocks) {
+        ctx.fillRect(b.x, b.y, b.width, b.height);
+      }
+    }
+    
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+    
+    gameLoop();
+  </script>
+</body>
+
+</html>
