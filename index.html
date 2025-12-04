@@ -2,132 +2,263 @@
 <html lang="id">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dodge The Blocks</title>
-  
-  <style>
-    body {
-      margin: 0;
-      background: #111;
-      font-family: Arial;
-      overflow: hidden;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodge The Blocks - Proyek DAFFA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
     
-    canvas {
-      display: block;
-      margin: auto;
-      margin-top: 20px;
-      background: #222;
-      border: 3px solid white;
-    }
-    
-    #score {
-      color: white;
-      text-align: center;
-      margin-top: 10px;
-      font-size: 22px;
-    }
-  </style>
+    <style>
+        /* CSS Umum dan Layout Utama */
+        body {
+            margin: 0;
+            background: #111; /* Latar belakang gelap untuk vibe coding/hacker */
+            font-family: 'Roboto Mono', monospace; /* Font monospasi */
+            color: #0f0; /* Teks hijau neon */
+            overflow-x: hidden; /* Hindari scrollbar horizontal */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container utama untuk menampung semua elemen */
+        .container {
+            display: flex;
+            flex-direction: row; /* Desktop: Info di samping game */
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        /* Styling untuk Panel Informasi dan Cara Bermain */
+        .info-panel {
+            flex: 1; /* Ambil sisa ruang */
+            padding: 20px;
+            background: #222;
+            border: 2px solid #0f0;
+            box-shadow: 0 0 10px #0f0;
+            border-radius: 8px;
+            max-width: 400px; /* Batasi lebar untuk tampilan desktop */
+        }
+        
+        .info-panel h2 {
+            color: #0f0;
+            border-bottom: 2px solid #0f0;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+
+        /* Styling untuk Area Game */
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            background: #000;
+            border: 3px solid #0f0; /* Border neon */
+            box-shadow: 0 0 15px #0f0; /* Efek glow */
+        }
+        
+        #score {
+            color: #0f0;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        /* Responsiveness untuk tampilan mobile */
+        @media (max-width: 800px) {
+            .container {
+                flex-direction: column; /* Mobile: Info di atas game */
+                gap: 20px;
+                padding: 0 10px;
+            }
+            
+            .info-panel {
+                max-width: 100%;
+            }
+
+            canvas {
+                width: 100%;
+                height: auto;
+                max-width: 400px; /* Batasi lebar kanvas di mobile */
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <canvas id="game" width="400" height="600"></canvas>
-  <div id="score">Score: 0</div>
-  
-  <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
+    <h1>🎮 Proyek HOB IT: Dodge The Blocks</h1>
     
-    let player = {
-      x: 180,
-      y: 520,
-      width: 40,
-      height: 40,
-      speed: 7
-    };
-    
-    let blocks = [];
-    let score = 0;
-    let speedIncrease = 0.2;
-    
-    // Kontrol kiri-kanan
-    document.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      let pos = e.clientX - rect.left;
-      player.x = pos - player.width / 2;
-    });
-    
-    document.addEventListener("touchmove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      let pos = e.touches[0].clientX - rect.left;
-      player.x = pos - player.width / 2;
-    });
-    
-    // Buat balok baru
-    function spawnBlock() {
-      blocks.push({
-        x: Math.random() * 360,
-        y: -40,
-        width: 40,
-        height: 40,
-        speed: 3 + score * 0.05
-      });
-    }
-    
-    setInterval(spawnBlock, 700);
-    
-    function update() {
-      // Update posisi balok
-      for (let i = blocks.length - 1; i >= 0; i--) {
-        let b = blocks[i];
-        b.y += b.speed;
+    <div class="container">
+        <div class="info-panel">
+            <h2>👤 Tentang Proyek</h2>
+            <p><strong>Nama:</strong> DAFFA</p>
+            <p><strong>Sekolah:</strong> SMP Eksperimental Mangunan Kelas 8 Bangsa 1</p>
+            <p><strong>Proyek:</strong> Mini-Game Web "Dodge The Blocks" (Tugas Proyek Kelas HOB IT)</p>
+            
+            <br>
+            
+            <h2>🕹️ Cara Bermain</h2>
+            <ul>
+                <li><strong>Tujuan:</strong> Hindari semua **balok berwarna merah** yang jatuh dari atas.</li>
+                <li><strong>Kontrol:</strong>
+                    <ul>
+                        <li>**Desktop:** Gerakkan kursor **mouse** ke kiri atau kanan di atas area game (kanvas).</li>
+                        <li>**Mobile:** Sentuh dan seret jari Anda ke kiri atau kanan di atas area game.</li>
+                    </ul>
+                </li>
+                <li>**Pemain:** Kotak berwarna **Cyan** di bawah.</li>
+                <li>**Skor:** Setiap balok merah yang berhasil Anda hindari akan menambah skor. Semakin tinggi skor, semakin cepat balok jatuh!</li>
+                <li>**Game Over:** Jika kotak Cyan bertabrakan dengan balok merah, permainan berakhir.</li>
+            </ul>
+        </div>
         
-        // Cek tabrakan
-        if (
-          b.x < player.x + player.width &&
-          b.x + b.width > player.x &&
-          b.y < player.y + player.height &&
-          b.y + b.height > player.y
-        ) {
-          alert("Game Over!\nScore kamu: " + score);
-          score = 0;
-          blocks = [];
-          document.getElementById("score").innerText = "Score: 0";
-          return;
+        <div class="game-area">
+            <canvas id="game" width="400" height="600"></canvas>
+            <div id="score">Score: 0</div>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        
+        // Pastikan ukuran canvas sesuai pada inisialisasi
+        const CANVAS_WIDTH = 400;
+        const CANVAS_HEIGHT = 600;
+        canvas.width = CANVAS_WIDTH;
+        canvas.height = CANVAS_HEIGHT;
+        
+        let player = {
+            x: CANVAS_WIDTH / 2 - 20, // Tengah
+            y: CANVAS_HEIGHT - 80,
+            width: 40,
+            height: 40,
+            // speed: 7 // Tidak terpakai karena kontrol menggunakan posisi mouse/touch
+        };
+        
+        let blocks = [];
+        let score = 0;
+        let isGameOver = false; // Flag untuk status game
+        
+        // Fungsi untuk mengupdate posisi pemain berdasarkan input
+        function updatePlayerPosition(clientX) {
+            if (isGameOver) return;
+            const rect = canvas.getBoundingClientRect();
+            // Hitung posisi kursor relatif terhadap canvas, lalu dikurangi setengah lebar player agar player berada di tengah kursor/sentuhan
+            let pos = clientX - rect.left;
+            let newX = pos - player.width / 2;
+            
+            // Batasi pergerakan di dalam batas canvas
+            if (newX < 0) {
+                newX = 0;
+            } else if (newX + player.width > CANVAS_WIDTH) {
+                newX = CANVAS_WIDTH - player.width;
+            }
+            
+            player.x = newX;
         }
         
-        // Jika balok lewat bawah
-        if (b.y > canvas.height) {
-          blocks.splice(i, 1);
-          score++;
-          document.getElementById("score").innerText = "Score: " + score;
+        // Kontrol kiri-kanan (Mouse dan Touch)
+        document.addEventListener("mousemove", (e) => {
+            updatePlayerPosition(e.clientX);
+        });
+        
+        document.addEventListener("touchmove", (e) => {
+            if (e.touches.length > 0) {
+                updatePlayerPosition(e.touches[0].clientX);
+            }
+        });
+        
+        // Buat balok baru
+        function spawnBlock() {
+            if (isGameOver) return;
+            // Kecepatan balok bertambah seiring skor, minimal 3
+            let blockSpeed = 3 + Math.floor(score / 5) * 0.5; 
+            
+            blocks.push({
+                x: Math.random() * (CANVAS_WIDTH - 40), // Posisi X acak, batasi agar balok tidak keluar
+                y: -40,
+                width: 40,
+                height: 40,
+                speed: blockSpeed
+            });
         }
-      }
-    }
-    
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Player
-      ctx.fillStyle = "cyan";
-      ctx.fillRect(player.x, player.y, player.width, player.height);
-      
-      // Balok
-      ctx.fillStyle = "red";
-      for (let b of blocks) {
-        ctx.fillRect(b.x, b.y, b.width, b.height);
-      }
-    }
-    
-    function gameLoop() {
-      update();
-      draw();
-      requestAnimationFrame(gameLoop);
-    }
-    
-    gameLoop();
-  </script>
+        
+        let spawnInterval = setInterval(spawnBlock, 700); // Balok muncul setiap 700ms
+        
+        function handleGameOver() {
+            isGameOver = true;
+            clearInterval(spawnInterval); // Hentikan spawning balok
+            alert("GAME OVER!\nScore kamu: " + score + "\nKlik OK untuk mencoba lagi.");
+            
+            // Reset Game
+            score = 0;
+            blocks = [];
+            isGameOver = false;
+            document.getElementById("score").innerText = "Score: 0";
+            player.x = CANVAS_WIDTH / 2 - 20; // Posisikan ulang player
+            spawnInterval = setInterval(spawnBlock, 700); // Mulai spawning lagi
+        }
+
+        function update() {
+            if (isGameOver) return;
+
+            // Update posisi balok
+            for (let i = blocks.length - 1; i >= 0; i--) {
+                let b = blocks[i];
+                b.y += b.speed;
+                
+                // Cek tabrakan (Collision Detection: Axis-Aligned Bounding Box - AABB)
+                if (
+                    b.x < player.x + player.width &&
+                    b.x + b.width > player.x &&
+                    b.y < player.y + player.height &&
+                    b.y + b.height > player.y
+                ) {
+                    handleGameOver();
+                    return; // Keluar dari update setelah game over
+                }
+                
+                // Jika balok lewat bawah
+                if (b.y > canvas.height) {
+                    blocks.splice(i, 1);
+                    score++;
+                    document.getElementById("score").innerText = "Score: " + score;
+                }
+            }
+        }
+        
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Hapus frame sebelumnya
+            
+            // Player (Cyan)
+            ctx.fillStyle = "cyan";
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Balok (Merah)
+            ctx.fillStyle = "red";
+            for (let b of blocks) {
+                ctx.fillRect(b.x, b.y, b.width, b.height);
+            }
+        }
+        
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop); // Loop utama game
+        }
+        
+        gameLoop();
+    </script>
 </body>
 
 </html>
